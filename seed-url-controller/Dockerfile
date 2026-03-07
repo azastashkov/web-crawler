@@ -1,9 +1,9 @@
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /workspace
 COPY build.gradle settings.gradle gradlew ./
 COPY gradle ./gradle
 COPY seed-url-controller ./seed-url-controller
-RUN chmod +x gradlew && ./gradlew :seed-url-controller:bootJar --no-daemon -x test
+RUN chmod +x gradlew && ./gradlew :seed-url-controller:bootJar --no-daemon --no-watch-fs -x test
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
