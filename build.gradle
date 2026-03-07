@@ -9,7 +9,7 @@ subprojects {
     apply plugin: 'org.springframework.boot'
     apply plugin: 'io.spring.dependency-management'
 
-    group = 'com.webcrawler'
+    group = 'org.webcrawler'
     version = '1.0.0'
 
     java {
