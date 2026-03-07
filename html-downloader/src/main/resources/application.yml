@@ -1,0 +1,31 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: html-downloader
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+downloader:
+  instance-id: ${DOWNLOADER_INSTANCE_ID:0}
+  total-instances: ${DOWNLOADER_TOTAL_INSTANCES:3}
+  thread-count: ${DOWNLOADER_THREAD_COUNT:5}
+  poll-interval-ms: 2000
+  frontier-url: ${FRONTIER_URL:http://url-frontier:8081}
+  batch-size: 10
+  timeout-ms: 10000
+  user-agent: WebCrawlerBot/1.0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    export:
+      prometheus:
+        enabled: true

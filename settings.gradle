@@ -1,0 +1,8 @@
+rootProject.name = 'web-crawler'
+
+include 'seed-url-controller'
+include 'url-frontier'
+include 'html-downloader'
+include 'link-extractor'
+include 'url-filter'
+include 'url-seen'

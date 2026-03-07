@@ -1,0 +1,12 @@
+FROM eclipse-temurin:21-jdk-alpine AS build
+WORKDIR /workspace
+COPY build.gradle settings.gradle gradlew ./
+COPY gradle ./gradle
+COPY url-filter ./url-filter
+RUN chmod +x gradlew && ./gradlew :url-filter:bootJar --no-daemon -x test
+
+FROM eclipse-temurin:21-jre-alpine
+WORKDIR /app
+COPY --from=build /workspace/url-filter/build/libs/*.jar app.jar
+EXPOSE 8084
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "app.jar"]

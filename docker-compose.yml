@@ -1,0 +1,282 @@
+version: '3.8'
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: zookeeper
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    networks:
+      - crawler-net
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: kafka
+    ports:
+      - "9092:9092"
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    networks:
+      - crawler-net
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: webcrawler
+      POSTGRES_USER: crawler
+      POSTGRES_PASSWORD: crawler123
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - crawler-net
+
+  seed-url-controller:
+    build:
+      context: .
+      dockerfile: seed-url-controller/Dockerfile
+    container_name: seed-url-controller
+    ports:
+      - "8080:8080"
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - crawler-net
+
+  url-frontier:
+    build:
+      context: .
+      dockerfile: url-frontier/Dockerfile
+    container_name: url-frontier
+    ports:
+      - "8081:8081"
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    volumes:
+      - frontier-data:/data/frontier
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - crawler-net
+
+  html-downloader-1:
+    build:
+      context: .
+      dockerfile: html-downloader/Dockerfile
+    container_name: html-downloader-1
+    ports:
+      - "8082:8082"
+    depends_on:
+      - kafka
+      - url-frontier
+    environment:
+      DOWNLOADER_INSTANCE_ID: 0
+      DOWNLOADER_TOTAL_INSTANCES: 3
+      FRONTIER_URL: http://url-frontier:8081
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8082/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - crawler-net
+
+  html-downloader-2:
+    build:
+      context: .
+      dockerfile: html-downloader/Dockerfile
+    container_name: html-downloader-2
+    ports:
+      - "8182:8082"
+    depends_on:
+      - kafka
+      - url-frontier
+    environment:
+      DOWNLOADER_INSTANCE_ID: 1
+      DOWNLOADER_TOTAL_INSTANCES: 3
+      FRONTIER_URL: http://url-frontier:8081
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SERVER_PORT: 8082
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8082/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - crawler-net
+
+  html-downloader-3:
+    build:
+      context: .
+      dockerfile: html-downloader/Dockerfile
+    container_name: html-downloader-3
+    ports:
+      - "8282:8082"
+    depends_on:
+      - kafka
+      - url-frontier
+    environment:
+      DOWNLOADER_INSTANCE_ID: 2
+      DOWNLOADER_TOTAL_INSTANCES: 3
+      FRONTIER_URL: http://url-frontier:8081
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SERVER_PORT: 8082
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8082/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - crawler-net
+
+  link-extractor-1:
+    build:
+      context: .
+      dockerfile: link-extractor/Dockerfile
+    container_name: link-extractor-1
+    ports:
+      - "8083:8083"
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8083/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - crawler-net
+
+  link-extractor-2:
+    build:
+      context: .
+      dockerfile: link-extractor/Dockerfile
+    container_name: link-extractor-2
+    ports:
+      - "8183:8083"
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      SERVER_PORT: 8083
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8083/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - crawler-net
+
+  url-filter:
+    build:
+      context: .
+      dockerfile: url-filter/Dockerfile
+    container_name: url-filter
+    ports:
+      - "8084:8084"
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8084/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - crawler-net
+
+  url-seen:
+    build:
+      context: .
+      dockerfile: url-seen/Dockerfile
+    container_name: url-seen
+    ports:
+      - "8085:8085"
+    depends_on:
+      - kafka
+      - postgres
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      POSTGRES_DB: webcrawler
+      POSTGRES_USER: crawler
+      POSTGRES_PASSWORD: crawler123
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/webcrawler
+      SPRING_DATASOURCE_USERNAME: crawler
+      SPRING_DATASOURCE_PASSWORD: crawler123
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8085/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - crawler-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    networks:
+      - crawler-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - prometheus
+    networks:
+      - crawler-net
+
+networks:
+  crawler-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  frontier-data:

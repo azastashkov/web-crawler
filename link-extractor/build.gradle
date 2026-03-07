@@ -1,0 +1,5 @@
+dependencies {
+    implementation 'org.springframework.kafka:spring-kafka'
+    implementation 'org.jsoup:jsoup:1.17.2'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+}
