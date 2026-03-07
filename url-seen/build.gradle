@@ -4,5 +4,4 @@ dependencies {
     implementation 'org.postgresql:postgresql'
     implementation 'com.google.guava:guava:33.0.0-jre'
     implementation 'org.flywaydb:flyway-core'
-    runtimeOnly 'org.flywaydb:flyway-database-postgresql:10.8.1'
 }
