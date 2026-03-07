@@ -44,7 +44,7 @@
       },
       "targets": [
         {
-          "expr": "rate(urls_enqueued_total{job=\"seed-url-controller\"}[1m])",
+          "expr": "rate(crawler_seeds_accepted_total{job=\"seed-url-controller\"}[1m])",
           "legendFormat": "URLs Enqueued/s"
         }
       ],
@@ -127,7 +127,7 @@
       },
       "targets": [
         {
-          "expr": "frontier_queue_size{job=\"url-frontier\"}",
+          "expr": "crawler_frontier_queue_size{job=\"url-frontier\"}",
           "legendFormat": "Queue Size"
         }
       ],
@@ -206,7 +206,7 @@
       },
       "targets": [
         {
-          "expr": "rate(pages_downloaded_total{job=\"html-downloader\"}[1m])",
+          "expr": "rate(crawler_downloads_total{job=\"html-downloader\"}[1m])",
           "legendFormat": "Downloads/s - {{instance}}"
         }
       ],
@@ -242,7 +242,7 @@
       },
       "targets": [
         {
-          "expr": "rate(download_errors_total{job=\"html-downloader\"}[1m])",
+          "expr": "rate(crawler_download_errors_total{job=\"html-downloader\"}[1m])",
           "legendFormat": "Errors/s - {{instance}}"
         }
       ],
@@ -285,7 +285,7 @@
       },
       "targets": [
         {
-          "expr": "rate(links_extracted_total{job=\"link-extractor\"}[1m])",
+          "expr": "rate(crawler_links_extracted_total{job=\"link-extractor\"}[1m])",
           "legendFormat": "Links Extracted/s - {{instance}}"
         }
       ],
@@ -328,7 +328,7 @@
       },
       "targets": [
         {
-          "expr": "rate(urls_filtered_total{job=\"url-filter\"}[1m])",
+          "expr": "rate(crawler_urls_filtered_total{job=\"url-filter\"}[1m])",
           "legendFormat": "URLs Filtered/s"
         }
       ],
@@ -364,7 +364,7 @@
       },
       "targets": [
         {
-          "expr": "rate(new_urls_found_total{job=\"url-seen\"}[1m])",
+          "expr": "rate(crawler_new_urls_total{job=\"url-seen\"}[1m])",
           "legendFormat": "New URLs/s"
         }
       ],
@@ -400,7 +400,7 @@
       },
       "targets": [
         {
-          "expr": "rate(bloom_filter_hits_total{job=\"url-seen\"}[1m]) / (rate(bloom_filter_hits_total{job=\"url-seen\"}[1m]) + rate(new_urls_found_total{job=\"url-seen\"}[1m]))",
+          "expr": "rate(crawler_bloom_hits_total{job=\"url-seen\"}[1m]) / (rate(crawler_bloom_hits_total{job=\"url-seen\"}[1m]) + rate(crawler_new_urls_total{job=\"url-seen\"}[1m]))",
           "legendFormat": "Bloom Filter Hit Rate"
         }
       ],
