@@ -80,12 +80,12 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, rate(http_server_requests_seconds_bucket{job=\"seed-url-controller\"}[5m]))",
-          "legendFormat": "p95 {{uri}}"
+          "expr": "rate(http_server_requests_seconds_sum{job=\"seed-url-controller\"}[5m]) / rate(http_server_requests_seconds_count{job=\"seed-url-controller\"}[5m])",
+          "legendFormat": "avg {{uri}}"
         },
         {
-          "expr": "histogram_quantile(0.50, rate(http_server_requests_seconds_bucket{job=\"seed-url-controller\"}[5m]))",
-          "legendFormat": "p50 {{uri}}"
+          "expr": "http_server_requests_seconds_max{job=\"seed-url-controller\"}",
+          "legendFormat": "max {{uri}}"
         }
       ],
       "title": "HTTP Request Duration (seed-url-controller)",
@@ -163,8 +163,12 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, rate(http_server_requests_seconds_bucket{job=\"url-frontier\"}[5m]))",
-          "legendFormat": "p95 {{uri}}"
+          "expr": "rate(http_server_requests_seconds_sum{job=\"url-frontier\"}[5m]) / rate(http_server_requests_seconds_count{job=\"url-frontier\"}[5m])",
+          "legendFormat": "avg {{uri}}"
+        },
+        {
+          "expr": "http_server_requests_seconds_max{job=\"url-frontier\"}",
+          "legendFormat": "max {{uri}}"
         }
       ],
       "title": "HTTP Request Duration (url-frontier)",
@@ -479,12 +483,12 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le, job))",
-          "legendFormat": "p95 - {{job}}"
+          "expr": "sum(rate(http_server_requests_seconds_sum[5m])) by (job) / sum(rate(http_server_requests_seconds_count[5m])) by (job)",
+          "legendFormat": "avg - {{job}}"
         },
         {
-          "expr": "histogram_quantile(0.50, sum(rate(http_server_requests_seconds_bucket[5m])) by (le, job))",
-          "legendFormat": "p50 - {{job}}"
+          "expr": "max(http_server_requests_seconds_max) by (job)",
+          "legendFormat": "max - {{job}}"
         }
       ],
       "title": "HTTP Request Duration (All Services)",
